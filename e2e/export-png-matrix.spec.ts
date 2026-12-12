@@ -87,6 +87,30 @@ for (const fixture of CASES) {
   }
 }
 
+// C6 to C8 again, from the fixture source itself (FR-007): importing drops subgraphs and approximates some shapes and arrowheads,
+// so the matrix above never exports them. Each original is drawn with the app's Mermaid setup and turned into a PNG by the app.
+for (const fixture of CASES.filter((each) => /^c0[678]-/.test(each.name))) {
+  test(`${fixture.name}: a PNG of the original source's Mermaid drawing`, async ({ page }) => {
+    await page.goto("#/");
+    const bytes = await page.evaluate(async (source) => {
+      // The dev server serves the app's own modules by path; the specifiers are built here so the type check does not resolve them.
+      const load = (path: string): Promise<Record<string, unknown>> => import(/* @vite-ignore */ path) as Promise<Record<string, unknown>>;
+      const { drawWithMermaid } = (await load("/app/rendering/shared/MermaidPicture.tsx")) as {
+        drawWithMermaid: (text: string) => Promise<{ svg?: string; error?: string }>;
+      };
+      const { mermaidSvgToPng } = (await load("/app/rendering/shared/pngExport.ts")) as {
+        mermaidSvgToPng: (svg: string, background: string) => Promise<Blob>;
+      };
+      const drawn = await drawWithMermaid(source);
+      if (drawn.svg === undefined) throw new Error(drawn.error);
+      return [...new Uint8Array(await (await mermaidSvgToPng(drawn.svg, "#ffffff")).arrayBuffer())];
+    }, fixture.source);
+    const size = pngSize(Buffer.from(bytes));
+    expect(size.width).toBeGreaterThan(50);
+    expect(size.height).toBeGreaterThan(50);
+  });
+}
+
 /**
  * The number of separate bands of text, row by row, in a PNG: each line of text is one band. A row holds text when some pixel
  * stands out from the row's most common colour, whatever the theme. Measured in the page, as the browser decodes the picture.
