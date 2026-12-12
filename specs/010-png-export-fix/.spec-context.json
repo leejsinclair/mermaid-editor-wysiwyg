@@ -1,0 +1,382 @@
+{
+  "workflow": "companion",
+  "specName": "PNG export fails for some flowcharts",
+  "branch": "main",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-12T04:52:06.225Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-12T04:53:18.699Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-12T04:53:18.785Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-12T04:53:18.786Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-12T04:53:18.787Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-12T04:53:18.788Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-12T04:57:05.025Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:00:21.902Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:00:21.902Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:03:06.431Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:03:06.431Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:03:06.431Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:03:06.521Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:06:47.500Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:15:57.561Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-12T05:15:57.569Z"
+    }
+  ],
+  "request": "/home/lee/.config/Code/User/globalStorage/alfredoperez.speckit-companion/spec-editor/1797051126199-w0krq33/spec.md",
+  "telemetryInstanceId": "88026950-a0d1-4c0c-a8de-7af33d20a9cb",
+  "expectations": [
+    "New export formats such as SVG or PDF",
+    "Changing picture scale, background or styling",
+    "Export of non-flowchart diagram types unless the same fix covers them"
+  ],
+  "context": [
+    "area: app/rendering/shared/pngExport.ts (mermaidSvgToPng parses Mermaid SVG as image/svg+xml; htmlLayerToPng for canvas)",
+    "area: app/editor/picture.ts",
+    "area: e2e/export-image.spec.ts",
+    "constraint: no new dependency"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Exporting any flowchart Mermaid draws produces a PNG with no error",
+      "tests": [
+        "e2e/export-png-matrix.spec.ts::<fixture>: save|copy PNG of the Mermaid drawing|editor canvas"
+      ]
+    },
+    "FR-002": {
+      "title": "Label line breaks show as separate lines in the PNG",
+      "tests": [
+        "e2e/export-png-matrix.spec.ts::line breaks show as separate lines in a PNG of the Mermaid drawing|editor canvas"
+      ]
+    },
+    "FR-003": {
+      "title": "Escaped characters in labels show as the real characters",
+      "tests": [
+        "e2e/export-png-matrix.spec.ts::escaped codes show as the characters they stand for in a PNG of the Mermaid drawing|editor canvas"
+      ]
+    },
+    "FR-004": {
+      "title": "A failed picture shows an error message and the app stays usable",
+      "tests": [
+        "e2e/export-png-matrix.spec.ts::a picture that cannot be made shows the error and leaves the app usable"
+      ]
+    },
+    "FR-005": {
+      "title": "Download and copy behave the same for the same diagram",
+      "tests": [
+        "e2e/export-png-matrix.spec.ts::<fixture>: save and copy cases"
+      ]
+    },
+    "FR-006": {
+      "title": "Holds for both the Mermaid drawing and editor canvas sources",
+      "tests": [
+        "e2e/export-png-matrix.spec.ts::every case runs for both sources"
+      ]
+    },
+    "FR-007": {
+      "title": "Each candidate condition C1-C12 has its own export test from both picture sources",
+      "tests": [
+        "e2e/export-png-matrix.spec.ts::48 cases over C1-C12; app/rendering/shared/pngExport.test.ts"
+      ]
+    },
+    "FR-008": {
+      "title": "First pre-fix run results are recorded under Diagnosis results",
+      "assumes": "spec.md Diagnosis results section, written from the first run"
+    }
+  },
+  "classification": {
+    "projectedFiles": 3,
+    "projectedTasks": 7,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Make PNG export work for flowcharts with multi-line and escaped labels",
+  "size": "simple",
+  "selectedAt": "2026-12-12T04:52:06.225Z",
+  "approach": "Reproduce 12 candidate conditions as fixtures, run a matrix across both sources and actions, record diagnosis, then fix only what fails",
+  "amendments": [
+    {
+      "what": "Replaced the single-suspect plan with a 12-condition reproduce-then-diagnose matrix across both picture sources and both actions (FR-007, FR-008 added).",
+      "why": "The user wants a range of potential causes replicated and tested, not just the one suspected.",
+      "by": "you",
+      "replanned": true,
+      "at": "2026-12-12T04:56:42.231Z"
+    }
+  ],
+  "assistant": "claude",
+  "currentTask": "T008",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Fixtures C1-C12 and the 48-case export matrix e2e test",
+      "files": [
+        "e2e/fixtures/png-export/*.mmd",
+        "e2e/export-png-matrix.spec.ts"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Fixtures C1-C12 and the 48-case export matrix e2e test",
+      "files": [
+        "e2e/fixtures/png-export/*.mmd",
+        "e2e/export-png-matrix.spec.ts"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Unit checks of reading Mermaid's drawing on captured Mermaid SVG; e2e pixel checks for line breaks and escaped codes; forced-failure check",
+      "files": [
+        "app/rendering/shared/pngExport.test.ts",
+        "app/rendering/shared/__fixtures__/*.svg",
+        "app/rendering/shared/pngExport.ts",
+        "e2e/export-png-matrix.spec.ts"
+      ],
+      "wave": "T003-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Unit checks of reading Mermaid's drawing on captured Mermaid SVG; e2e pixel checks for line breaks and escaped codes; forced-failure check",
+      "files": [
+        "app/rendering/shared/pngExport.test.ts",
+        "app/rendering/shared/__fixtures__/*.svg",
+        "app/rendering/shared/pngExport.ts",
+        "e2e/export-png-matrix.spec.ts"
+      ],
+      "wave": "T003-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Unit checks of reading Mermaid's drawing on captured Mermaid SVG; e2e pixel checks for line breaks and escaped codes; forced-failure check",
+      "files": [
+        "app/rendering/shared/pngExport.test.ts",
+        "app/rendering/shared/__fixtures__/*.svg",
+        "app/rendering/shared/pngExport.ts",
+        "e2e/export-png-matrix.spec.ts"
+      ],
+      "wave": "T003-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Recorded the pre-fix pass/fail grid and cause under Diagnosis results",
+      "files": [
+        "specs/010-png-export-fix/spec.md"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Read Mermaid's drawing as HTML, not strict XML; matrix 48/48",
+      "files": [
+        "app/rendering/shared/pngExport.ts",
+        "specs/010-png-export-fix/tasks.md"
+      ]
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Full unit, e2e, typecheck and lint suites green; matrix 48 of 48",
+      "files": [
+        "(none)"
+      ]
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Read Mermaid's drawing with the HTML parser and write it back with XMLSerializer",
+      "why": "Mermaid returns HTML text (unclosed <br>, possibly named entities); the HTML parser accepts it and the serializer gives well-formed XML for the image",
+      "rejected": "Regex-patching <br> to <br/>, which misses other HTML-only constructs",
+      "by": "agent",
+      "at": "2026-12-12T05:16:27.187Z"
+    },
+    {
+      "decision": "Strip literal xmlns attributes before serialising",
+      "why": "The serializer declares namespaces itself; jsdom doubled them, giving invalid XML",
+      "rejected": "Leaving it, as Chromium dedupes, which ties correctness to one DOM",
+      "by": "agent",
+      "at": "2026-12-12T05:16:27.187Z"
+    },
+    {
+      "decision": "Unit checks cover reading Mermaid's drawing only; styled copy and rasterising are covered by the e2e matrix",
+      "why": "jsdom has no layout or canvas, so a unit check of those steps would test a fake",
+      "rejected": "Mocking Image and canvas",
+      "by": "agent",
+      "at": "2026-12-12T05:16:27.187Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Reported diagram (C12) exported from both sources, PNGs opened and read by eye",
+      "result": "Labels read correctly: separate lines, real ( ) , - / : characters"
+    },
+    {
+      "what": "Diagnosis run before any fix",
+      "result": "44 of 48 pass; C1 and C12 fail from the Mermaid drawing only, by save and copy, with 'the drawing is empty'"
+    },
+    {
+      "what": "unit tests",
+      "command": "npm test",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.2,
+      "result": "   Duration  6.83s (import 37%, environment 33%, tests 26%, transform 2%, worker 1%) ·     Isolate  103 workers spawned · ~398ms startup each (spawn + environment, per file) ·              at least ~2.33s faster with isolate: false — reuses workers across files instead of one per file",
+      "commit": "2cb478b",
+      "tree": "d952224d9d19a39d9a0aa03cc89b3c55737424c8"
+    },
+    {
+      "what": "typecheck",
+      "command": "npm run typecheck",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.7,
+      "result": "> typecheck · > tsc --noEmit",
+      "commit": "2cb478b",
+      "tree": "d952224d9d19a39d9a0aa03cc89b3c55737424c8"
+    },
+    {
+      "what": "lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 35.9,
+      "result": "> lint:mermaid · > node scripts/lint-mermaid.mjs · mermaid: 81 diagram(s) checked, 0 invalid",
+      "commit": "2cb478b",
+      "tree": "d952224d9d19a39d9a0aa03cc89b3c55737424c8"
+    },
+    {
+      "what": "e2e suite",
+      "command": "npm run test:e2e",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 431.0,
+      "result": "[WebServer] 15:17:21 [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to render the graph. Help: https://reactflow.dev/error#004 · [WebServer] 15:19:34 [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to render the graph. Help: https://reactflow.dev/error#004 · [WebServer] 15:19:43 [vite] (client) [console.error] Encountered two children with the same key, `2-HTML in a label`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.",
+      "commit": "2cb478b",
+      "tree": "d952224d9d19a39d9a0aa03cc89b3c55737424c8"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "Feature is fast-tracked with no Verification Plan, so tdd_check.py run refuses it; suites ran directly and through --verify-run instead",
+      "step": "implement"
+    },
+    {
+      "note": "Only desktop Chromium is tested; HTML-parsed SVG serialisation in Firefox and Safari is not exercised",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Mermaid-drawing PNG export failed on labels with line breaks; it now reads Mermaid's HTML output as HTML. 48-case export matrix plus pixel checks added."
+    }
+  },
+  "last_action": "Full suites green; capture recorded",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "53 files changed"
+    ]
+  }
+}

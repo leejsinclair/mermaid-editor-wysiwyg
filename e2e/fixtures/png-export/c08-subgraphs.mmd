@@ -1,0 +1,10 @@
+flowchart TD
+  subgraph outer["Outer group"]
+    subgraph inner["Inner group"]
+      a --> b
+    end
+    c
+  end
+  subgraph empty["Empty group"]
+  end
+  b --> c
