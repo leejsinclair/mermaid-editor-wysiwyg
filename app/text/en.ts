@@ -62,6 +62,7 @@ export const en = {
     notDrawn: "the drawing could not be turned into a picture",
     noCanvas: "this browser cannot draw pictures",
     empty: "the drawing is empty",
+    notWhole: "the drawing could not be read whole",
     noClipboard: "this browser does not allow copying pictures here",
   },
   file: {

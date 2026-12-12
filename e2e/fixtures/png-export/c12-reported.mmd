@@ -1,0 +1,31 @@
+flowchart TD
+  n1["captureFrame#40;#41;"]
+  n2["Clone each iframe and frame document<br/>#40;cloneIFrames #47; cloneFrames#41;"]
+  n3["For each same#45;origin iframe#58;<br/>run processShadowRootsInContext on the iframe document"]
+  n4["updateHowndProperties#40;document#41;<br/>clone the page and stamp every light#45;DOM element<br/>with data#45;hownd#45;rawlocationid and data#45;hownd#45;visible"]
+  n5["processFrameContent#40;#41;<br/>put the iframe clones into the page clone"]
+  n6["processShadowRoots#40;#41;<br/>run processShadowRootsInContext on the main document"]
+  n7["applyInMemoryCSS#40;#41;<br/>page#45;level adopted style sheets"]
+  n8["compressHTML#40;#41; and extractWrappers#40;#41;"]
+  n9["Frame sent to main process"]
+  n10["findShadowHosts#40;realDoc#44; outermostOnly#41;<br/>shadowWalk.ts"]
+  n11["Map every clone by its<br/>data#45;hownd#45;rawlocationid"]
+  n12{"Clone found for<br/>this outermost host?"}
+  n13["Log WARN and skip"]
+  n14["composeHost#40;realHost#44; cloneHost#44; depth 0#41;<br/>see diagram 2"]
+  n15["ShadowContext"]
+  n1 --> n2
+  n2 --> n3
+  n1 --> n4
+  n3 --> n5
+  n4 --> n5
+  n5 --> n6
+  n6 --> n7
+  n7 --> n8
+  n8 --> n9
+  n10 --> n11
+  n11 --> n12
+  n12 -->|"No#58; host came or went"| n13
+  n12 -->|"Yes"| n14
+  n6 -.->|"main document"| n15
+  n3 -.->|"each iframe document"| n15

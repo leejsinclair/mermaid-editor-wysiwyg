@@ -44,16 +44,41 @@ export async function rasterise(svg: string, width: number, height: number, back
   });
 }
 
-/** Mermaid's own SVG at its natural size, from its viewBox: Mermaid sizes it to its container with a percentage. */
-export function mermaidSvgToPng(markup: string, background: string): Promise<Blob> {
-  const document_ = new DOMParser().parseFromString(markup, "image/svg+xml");
-  const svg = document_.documentElement;
+/**
+ * Whether reading as HTML kept the drawing whole. Outside a foreignObject, a tag such as `<br>` or `<span>` closes the svg early and
+ * what follows lands after it; raw `<` in a style sheet becomes elements. Either would quietly change the picture.
+ */
+function readWhole(document_: Document, svg: SVGSVGElement): boolean {
+  const outside = Array.from(document_.body.childNodes).some(
+    (node) => node !== svg && (node.nodeType === Node.ELEMENT_NODE || (node.textContent ?? "").trim() !== ""),
+  );
+  return !outside && Array.from(svg.querySelectorAll("style")).every((style) => style.childElementCount === 0);
+}
+
+/**
+ * Mermaid's own SVG as standalone XML at its natural size, from its viewBox: Mermaid sizes it to its container with a percentage.
+ * Mermaid writes its drawing as HTML (a label's line break is `<br>`), which strict XML rejects, so it is read as HTML and written
+ * back out as XML. A drawing that reading as HTML would change is refused rather than drawn in part.
+ */
+export function readMermaidSvg(markup: string): { readonly svg: string; readonly width: number; readonly height: number } {
+  const document_ = new DOMParser().parseFromString(markup, "text/html");
+  const svg = document_.querySelector("svg");
+  if (!svg) throw new Error(en.exportImage.empty);
+  if (!readWhole(document_, svg)) throw new Error(en.exportImage.notWhole);
   const [, , width = 0, height = 0] = (svg.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
-  if (!(width > 0 && height > 0)) return Promise.reject(new Error(en.exportImage.empty));
+  if (!(width > 0 && height > 0)) throw new Error(en.exportImage.empty);
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   svg.removeAttribute("style");
-  return rasterise(new XMLSerializer().serializeToString(svg), width, height, background);
+  // The serialiser declares each element's namespace itself; a DOM that also keeps the written attribute (jsdom) doubles it.
+  for (const element of [svg, ...Array.from(svg.querySelectorAll("[xmlns]"))]) element.removeAttribute("xmlns");
+  return { svg: new XMLSerializer().serializeToString(svg), width, height };
+}
+
+/** A picture of Mermaid's own SVG at its natural size. */
+export async function mermaidSvgToPng(markup: string, background: string): Promise<Blob> {
+  const { svg, width, height } = readMermaidSvg(markup);
+  return rasterise(svg, width, height, background);
 }
 
 /** Writes each element's computed style onto its copy, walking both trees together. */
