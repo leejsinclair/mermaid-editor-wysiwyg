@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BEFORE } from "./support/controlInventory";
+import { BEFORE, EXPORT_IMAGE } from "./support/controlInventory";
 
 // VO-010 (FR-009, FR-023, US1-AS3): at 1440 × 900, with nothing selected and with an item selected, the controls of each diagram
-// type's editor (role and accessible name) are those the editor offered before the redesign, plus only the two appearance buttons.
+// type's editor (role and accessible name) are those the editor offered before the redesign, plus the appearance switch and PNG export.
 // The lists below were recorded from the code at the commit before the redesign (feature 006), through the accessibility tree.
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-const SWITCH = ["button:Blueprint Studio", "button:Light"];
+const ADDED_CONTROLS = ["button:Blueprint Studio", "button:Light", EXPORT_IMAGE];
 
 const CASES = [
   { type: "flowchart", address: "#/new/flowchart", add: "Rectangle", item: ".react-flow__node" },
@@ -30,7 +30,7 @@ async function controlsOf(page: Page): Promise<string[]> {
 const sorted = (names: readonly string[]): string[] => [...names].sort((a, b) => a.localeCompare(b));
 
 for (const { type, address, add, item } of CASES) {
-  test(`the ${type} editor offers the controls it offered before the redesign, plus the appearance switch`, async ({ page }) => {
+  test(`the ${type} editor offers its previous controls, the appearance switch and PNG export`, async ({ page }) => {
     const before = new Map(Object.entries(BEFORE)).get(type);
     if (before === undefined) throw new Error(`No recorded inventory for ${type}`);
     await page.goto(address);
@@ -38,10 +38,10 @@ for (const { type, address, add, item } of CASES) {
     await page.locator(item).first().waitFor();
     await page.locator("body").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("Escape");
-    expect(await controlsOf(page), "with nothing selected").toEqual(sorted([...before.nothing, ...SWITCH]));
+    expect(await controlsOf(page), "with nothing selected").toEqual(sorted([...before.nothing, ...ADDED_CONTROLS]));
 
     await page.locator(item).first().click();
     await page.getByRole("region", { name: "Properties" }).waitFor();
-    expect(await controlsOf(page), "with an item selected").toEqual(sorted([...before.selected, ...SWITCH]));
+    expect(await controlsOf(page), "with an item selected").toEqual(sorted([...before.selected, ...ADDED_CONTROLS]));
   });
 }

@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BEFORE } from "./support/controlInventory";
+import { BEFORE, EXPORT_IMAGE } from "./support/controlInventory";
 
 // VO-035 (FR-010, US5-AS3, SC-005): at 360, 768 and 1440 px wide the page of each diagram type never scrolls sideways, and every
-// control offered before the redesign can be reached (through the "Tools" panel and the "More actions" menu where the layout puts
-// them there) and works: Copy Source from the menu reports its result.
+// control offered before the redesign and the PNG export action can be reached (through the "Tools" panel and the "More actions"
+// menu where the layout puts them there). Copy Source from the menu reports its result.
 
 const WIDTHS = [360, 768, 1440] as const;
 const CASES = [
@@ -22,7 +22,7 @@ async function isOnPage(page: Page, role: string, name: string): Promise<boolean
 
 for (const { type, address, add } of CASES) {
   for (const width of WIDTHS) {
-    test(`a ${type} editor at ${String(width)} px does not scroll sideways and offers every control it offered before the redesign`, async ({ page }) => {
+    test(`a ${type} editor at ${String(width)} px does not scroll sideways and offers its previous controls and PNG export`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(address);
       await expect(page.getByRole("region", { name: "Diagram canvas" })).toBeVisible();
@@ -36,7 +36,7 @@ for (const { type, address, add } of CASES) {
       const before = new Map(Object.entries(BEFORE)).get(type);
       if (before === undefined) throw new Error(`No recorded inventory for ${type}`);
       const inMenu: string[] = [];
-      for (const control of before.nothing) {
+      for (const control of [...before.nothing, EXPORT_IMAGE]) {
         if (NOT_CONTROLS_OF_THE_LAYOUT.has(control)) continue;
         const [role = "", name = ""] = control.split(/:(.*)/s);
         if (!(await isOnPage(page, role, name))) inMenu.push(name);

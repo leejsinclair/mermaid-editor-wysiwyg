@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { settleNewShape } from "./support/flowchart";
 
-// VO-092 (AC17): the source is shown read-only in an expandable panel, and no screen offers source editing or import,
-// image export, collaboration, version history, cloud storage, multi-select, copy and paste of items, grid snapping
-// or auto-arrange.
+// VO-092 (AC17): the source is shown read-only in an expandable panel. The editor offers PNG export but not other image
+// formats, source editing or import in the workspace, collaboration, version history, cloud storage, multi-select,
+// copy and paste of items, grid snapping or auto-arrange.
 
-// Words that would name an excluded feature on a control.
+// Words that would name an excluded feature on a control, except for explicitly supported actions.
 const EXCLUDED_WORDS = [/export|image|png|svg|pdf/i, /share|collaborat|invite|comment/i, /version|history|cloud|\bsync\b/i, /import|paste|duplicate/i, /snap|grid|arrange|auto.?layout|select all|multi/i];
 const isExcluded = (name: string): boolean => EXCLUDED_WORDS.some((words) => words.test(name));
 
@@ -22,8 +22,8 @@ async function controlNames(page: Page): Promise<string[]> {
   return names.filter((name) => name !== "");
 }
 
-async function expectNothingExcludedOffered(page: Page): Promise<void> {
-  expect((await controlNames(page)).filter(isExcluded)).toEqual([]);
+async function expectNothingExcludedOffered(page: Page, allowed: readonly string[] = []): Promise<void> {
+  expect((await controlNames(page)).filter(isExcluded)).toEqual(allowed);
 }
 
 test("the start screen offers none of the excluded features", async ({ page }) => {
@@ -51,7 +51,7 @@ for (const { name, path } of [
     expect(await panel.evaluate((element) => (element as HTMLElement).isContentEditable)).toBe(false);
     const properties = page.getByRole("region", { name: "Properties" });
     expect(await properties.getByRole("textbox").count()).toBeLessThanOrEqual(1);
-    await expectNothingExcludedOffered(page);
+    await expectNothingExcludedOffered(page, ["Export image…"]);
   });
 }
 

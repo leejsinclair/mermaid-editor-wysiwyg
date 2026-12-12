@@ -1,6 +1,6 @@
 // The controls (role and accessible name) each diagram type's editor offered before the Blueprint Studio redesign, with nothing
 // selected and with an item selected, recorded from the code at the commit before the redesign (feature 006) through the
-// accessibility tree. Both the control inventory test and the narrow layout test hold the editor to them.
+// accessibility tree. The control inventory and narrow layout tests check this baseline alongside later additions.
 // Spec 008 (FR-014): the Properties panel offers an element action only when it applies to the selection, so the lists
 // with nothing selected hold no element action, the lists with an item selected hold only that item's actions, and
 // "Change end…" is now "Change endpoints", offered for a selected connection only. Sequence and C4 diagrams now have the
@@ -10,6 +10,8 @@ export interface Inventory {
   readonly nothing: readonly string[];
   readonly selected: readonly string[];
 }
+
+export const EXPORT_IMAGE = "button:Export image…";
 
 export const BEFORE: Readonly<Record<string, Inventory>> = {
   flowchart: {

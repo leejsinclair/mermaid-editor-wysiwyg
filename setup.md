@@ -25,6 +25,7 @@ Enable business analysts and developers to create accurate, readable diagrams mo
 * Render the diagram and provide feedback when operations are invalid.
 * Undo and redo editing operations.
 * Copy generated Mermaid source to the clipboard.
+* Save or copy a PNG image of the Mermaid drawing or the editor canvas.
 * Maintain consistency between the visual diagram and its generated source.
 * Keep diagrams in the user's own browser between sessions, and save diagrams to and open them from files in the editor's own format.
 * Start a new diagram from existing Mermaid source, as a one-way import: the source is read once into the visual model, anything the editor cannot represent is reported, and the diagram is then edited only visually.
@@ -33,7 +34,7 @@ Enable business analysts and developers to create accurate, readable diagrams mo
 
 * Direct editing of Mermaid source.
 * Editing existing Mermaid source after import, and any import other than starting a new diagram (for example from a URL).
-* SVG or PNG export.
+* SVG export.
 * Real-time collaboration.
 * Diagram version history (earlier versions of a diagram, or undo history kept after the diagram is closed).
 * Server-side or cloud storage, and synchronisation between browsers or devices.
