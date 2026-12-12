@@ -35,8 +35,8 @@ test("a control has a distinct look at rest, hovered, focused from the keyboard,
   await page.mouse.move(2, 2);
   await page.mouse.up();
 
-  await toolbar(page).getByRole("button", { name: "Save file" }).focus();
-  await page.keyboard.press("Tab");
+  await toolbar(page).getByRole("button", { name: "Zoom out" }).focus();
+  await page.keyboard.press("Shift+Tab");
   await expect(zoomIn).toBeFocused();
   await expect.poll(() => zoomIn.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe("3px");
   expect(await zoomIn.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
