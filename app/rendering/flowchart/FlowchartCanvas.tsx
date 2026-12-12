@@ -3,6 +3,7 @@ import "@xyflow/react/dist/style.css";
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type Ref } from "react";
 import { CONNECTION_TYPES, shapeName } from "../../model/flowchart/catalogue";
 import { NODE_HEIGHT, NODE_WIDTH } from "../../model/flowchart/freePosition";
+import { nodeSize } from "../../model/flowchart/nodeSize";
 import type { Position } from "../../model/operations";
 import type { Ending, FlowchartDiagram, FlowchartShape, LineStyle } from "../../model/types";
 import { en } from "../../text/en";
@@ -13,7 +14,8 @@ import { useDoubleActivation } from "../shared/useDoubleActivation";
 import { CanvasHelp, CanvasPrompt } from "../shared/CanvasHelp";
 import { EmptyHint } from "../shared/EmptyHint";
 import { HANDLE_HIT } from "../shared/handleSize";
-import { useReportZoom, type ViewHandle } from "../shared/viewport";
+import { NOT_IN_PICTURE, useReportZoom, type ViewHandle } from "../shared/viewport";
+import { htmlLayerToPng } from "../shared/pngExport";
 import { ConnectionEdge, type ConnectionFlowEdge } from "./ConnectionEdge";
 import { CoveredSides, DropTargets, ShapeNode, type ShapeFlowNode } from "./ShapeNode";
 import { validEnds } from "../shared/interaction";
@@ -29,6 +31,8 @@ const NO_DRAG = { signal: -1, positions: EMPTY_POSITIONS } as const;
 const DEFAULT_CONNECTION = { line: "solid", ending: "arrow" } as const;
 /** A press that moves less than this many screen pixels before it is released is a click, not a move (FR-006). */
 const CLICK_SLOP = 5;
+/** The room a picture of the canvas leaves around the nodes, for lines that loop out of them and their labels. */
+const PICTURE_MARGIN = 112;
 
 /** What the editor may ask of the canvas that only the canvas knows: where its visible middle is. */
 export interface FlowchartHandle extends ViewHandle {
@@ -92,7 +96,7 @@ function coveredSides(content: FlowchartDiagram["content"], dragging: ReadonlyMa
     const node = content.nodes.find((candidate) => candidate.id === id);
     if (!node) return undefined;
     const position = dragging.get(String(id)) ?? { x: node.x, y: node.y };
-    return { x: position.x, y: position.y, width: NODE_WIDTH, height: NODE_HEIGHT };
+    return { x: position.x, y: position.y, ...nodeSize(node) };
   };
   const from = box(connection.from);
   const to = box(connection.to);
@@ -111,7 +115,7 @@ function promptFor(editing: boolean, drawing: boolean, armed: boolean): string |
 }
 
 function Canvas({ handleRef, onZoomChange, diagram, inlineEdit, onStartEdit, onAddNode, armed, onCancelConnection, onAddConnection, onMoveNode, onNudgeNode, onFocusLeave, onSelect, selection, cancelDragSignal, onMoveEnd }: FlowchartCanvasProps) {
-  const { screenToFlowPosition, zoomIn, zoomOut, fitView } = useReactFlow();
+  const { screenToFlowPosition, zoomIn, zoomOut, fitView, getNodes, getNodesBounds } = useReactFlow();
   const zoom = useStore((state) => state.transform[2]);
   useReportZoom(zoom, onZoomChange);
   const doubles = useDoubleActivation(onStartEdit);
@@ -175,6 +179,14 @@ function Canvas({ handleRef, onZoomChange, diagram, inlineEdit, onStartEdit, onA
       const point = screenToFlowPosition({ x: (rect?.left ?? 0) + (rect?.width ?? 0) / 2, y: (rect?.top ?? 0) + (rect?.height ?? 0) / 2 });
       return { x: point.x - NODE_WIDTH / 2, y: point.y - NODE_HEIGHT / 2 };
     },
+    picture: (background) => {
+      const layer = paneRef.current?.querySelector(".react-flow__viewport");
+      const nodes = getNodes();
+      if (!(layer instanceof HTMLElement) || nodes.length === 0) return Promise.reject(new Error(en.exportImage.empty));
+      const bounds = getNodesBounds(nodes);
+      const area = { x: bounds.x - PICTURE_MARGIN, y: bounds.y - PICTURE_MARGIN, width: bounds.width + 2 * PICTURE_MARGIN, height: bounds.height + 2 * PICTURE_MARGIN };
+      return htmlLayerToPng(layer, area, background, NOT_IN_PICTURE);
+    },
   }));
 
   // Held for the life of the canvas; the nodes and edges built from the model are reused while their facts stay the same.
@@ -191,16 +203,17 @@ function Canvas({ handleRef, onZoomChange, diagram, inlineEdit, onStartEdit, onA
       const edit = inlineEdit?.itemId === node.id ? inlineEdit : undefined;
       return stableFor(nodeCache, id, [node, position.x, position.y, selected, edit], () => {
         const name = fill(en.editor.nodeName, { shape: shapeName(node.shape) ?? node.shape, label: node.label });
+        const { width, height } = nodeSize(node);
         return {
           id,
           type: "shape",
-          // The nominal footprint, so a node is never unmeasured (and hidden) for a frame after it is re-created.
-          width: NODE_WIDTH,
-          height: NODE_HEIGHT,
-          // Every shape has this footprint and the same side handles. Without `measured`, React Flow drops a node's handle
+          // The drawn size, so a node is never unmeasured (and hidden) for a frame after it is re-created.
+          width,
+          height,
+          // The size follows from the shape and label, and every shape has the same side handles. Without `measured`, React Flow drops a node's handle
           // bounds each time the node object is rebuilt, and a re-measure lost in a quick run of changes (adding a shape and
           // opening its label) leaves the node's connections undrawn.
-          measured: { width: NODE_WIDTH, height: NODE_HEIGHT },
+          measured: { width, height },
           position,
           data: { node, name, ...(edit && { edit }) },
           selected,
@@ -226,7 +239,7 @@ function Canvas({ handleRef, onZoomChange, diagram, inlineEdit, onStartEdit, onA
     const boxes = new Map<number, Box>(
       diagram.content.nodes.map((node) => {
         const position = dragging.get(String(node.id)) ?? { x: node.x, y: node.y };
-        return [node.id, { x: position.x, y: position.y, width: NODE_WIDTH, height: NODE_HEIGHT }];
+        return [node.id, { x: position.x, y: position.y, ...nodeSize(node) }];
       }),
     );
     return diagram.content.connections.map((connection) => {

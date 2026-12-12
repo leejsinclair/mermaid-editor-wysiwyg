@@ -10,6 +10,7 @@ export type ToolbarActionId =
   | "copySource"
   | "copyMarkdown"
   | "saveFile"
+  | "exportImage"
   | "zoomIn"
   | "zoomOut"
   | "fit"
@@ -25,14 +26,14 @@ export interface ToolbarGroup {
 export const TOOLBAR_GROUPS: readonly ToolbarGroup[] = [
   { id: "history", heading: en.toolbar.groups.history, actions: ["undo", "redo"] },
   { id: "diagramEditing", heading: en.toolbar.groups.diagramEditing, actions: ["rename", "changeType", "moveTo"] },
-  { id: "exportSharing", heading: en.toolbar.groups.exportSharing, actions: ["copySource", "copyMarkdown", "saveFile"] },
+  { id: "exportSharing", heading: en.toolbar.groups.exportSharing, actions: ["copySource", "copyMarkdown", "saveFile", "exportImage"] },
   { id: "view", heading: en.toolbar.groups.view, actions: ["zoomIn", "zoomOut", "fit", "preview"] },
 ];
 
 export const TOOLBAR_ACTIONS: readonly ToolbarActionId[] = TOOLBAR_GROUPS.flatMap((group) => group.actions);
 
 /** The actions with no room on a compact toolbar (spec 007, FR-010); they move to "More actions" and none is removed (FR-018). */
-const LESS_FREQUENT: readonly ToolbarActionId[] = ["copySource", "copyMarkdown", "saveFile", "preview"];
+const LESS_FREQUENT: readonly ToolbarActionId[] = ["copySource", "copyMarkdown", "saveFile", "exportImage", "preview"];
 
 export interface Placement {
   /** The groups as buttons, each without the actions that moved to the menu. */

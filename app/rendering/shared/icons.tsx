@@ -127,6 +127,16 @@ export function SaveIcon(props: IconProps): ReactElement {
   );
 }
 
+export function ExportImageIcon(props: IconProps): ReactElement {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="10" r="2" />
+      <path d="M21 16l-5-5-9 9" />
+    </Svg>
+  );
+}
+
 export function RenameIcon(props: IconProps): ReactElement {
   return (
     <Svg {...props}>

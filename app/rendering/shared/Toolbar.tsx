@@ -1,7 +1,7 @@
 import { Box, Button, Tooltip, Typography } from "@mui/material";
 import { useId, type ReactElement } from "react";
 import { en } from "../../text/en";
-import { CopyMarkdownIcon, CopySourceIcon, FitToViewIcon, PreviewIcon, RedoIcon, SaveIcon, UndoIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
+import { CopyMarkdownIcon, CopySourceIcon, ExportImageIcon, FitToViewIcon, PreviewIcon, RedoIcon, SaveIcon, UndoIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
 import { MoreActions, type MoreAction } from "./MoreActions";
 import { placeActions, type ToolbarActionId } from "./toolbarGroups";
 import { useLayout } from "./useLayout";
@@ -18,6 +18,7 @@ interface ToolbarProps {
   readonly onCopySource: () => void;
   readonly onCopyMarkdown: () => void;
   readonly onSaveFile: () => void;
+  readonly onExportImage: () => void;
   readonly onZoomIn: () => void;
   readonly onZoomOut: () => void;
   readonly onFit: () => void;
@@ -44,7 +45,7 @@ interface Spec {
   readonly hint?: string;
 }
 
-export function Toolbar({ showLayoutNote, previewOpen, onTogglePreview, canUndo, canRedo, onUndo, onRedo, onCopySource, onCopyMarkdown, onSaveFile, onZoomIn, onZoomOut, onFit }: ToolbarProps) {
+export function Toolbar({ showLayoutNote, previewOpen, onTogglePreview, canUndo, canRedo, onUndo, onRedo, onCopySource, onCopyMarkdown, onSaveFile, onExportImage, onZoomIn, onZoomOut, onFit }: ToolbarProps) {
   // Below 600 px the document actions and the preview toggle are under "More actions" (spec 007, FR-010); each keeps its name and effect.
   const compact = useLayout() === "compact";
   const noteId = useId();
@@ -56,6 +57,7 @@ export function Toolbar({ showLayoutNote, previewOpen, onTogglePreview, canUndo,
     copySource: { name: en.toolbar.copySource, icon: <CopySourceIcon />, run: onCopySource, hint },
     copyMarkdown: { name: en.toolbar.copyMarkdown, icon: <CopyMarkdownIcon />, run: onCopyMarkdown, hint },
     saveFile: { name: en.toolbar.saveFile, icon: <SaveIcon />, run: onSaveFile, hint },
+    exportImage: { name: en.toolbar.exportImage, icon: <ExportImageIcon />, run: onExportImage },
     zoomIn: { name: en.toolbar.zoomIn, icon: <ZoomInIcon />, run: onZoomIn, iconOnlyWhenTight: true, view: true },
     zoomOut: { name: en.toolbar.zoomOut, icon: <ZoomOutIcon />, run: onZoomOut, iconOnlyWhenTight: true, view: true },
     fit: { name: en.toolbar.fit, icon: <FitToViewIcon />, run: onFit, iconOnlyWhenTight: true, view: true },

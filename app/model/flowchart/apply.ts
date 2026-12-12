@@ -1,12 +1,16 @@
 import type { LabelField, Position } from "../operations";
-import type { Connection, Ending, FlowchartDiagram, FlowchartShape, LineStyle } from "../types";
+import type { Connection, Ending, FlowchartDiagram, FlowchartShape, LineStyle, Node } from "../types";
 import { shapeName } from "./catalogue";
-import { nearestFreePosition } from "./freePosition";
+import { nearestFreePosition, type Box } from "./freePosition";
+import { nodeSize } from "./nodeSize";
+
+const boxOf = (node: Node): Box => ({ x: node.x, y: node.y, ...nodeSize(node) });
 
 /** Adds a node labelled with its shape name at the free position nearest `position` (FR-007, EC-01). */
 export function addNode(diagram: FlowchartDiagram, shape: FlowchartShape, position: Position): FlowchartDiagram {
-  const { x, y } = nearestFreePosition(diagram.content.nodes, position);
-  const node = { id: diagram.nextId, shape, label: shapeName(shape) ?? shape, x, y };
+  const label = shapeName(shape) ?? shape;
+  const { x, y } = nearestFreePosition(diagram.content.nodes.map(boxOf), position, nodeSize({ shape, label }));
+  const node = { id: diagram.nextId, shape, label, x, y };
   return {
     ...diagram,
     nextId: diagram.nextId + 1,
@@ -38,8 +42,8 @@ export function addConnection(
 export function moveNode(diagram: FlowchartDiagram, id: number, position: Position): FlowchartDiagram {
   const moving = diagram.content.nodes.find((node) => node.id === id);
   if (!moving) return diagram;
-  const others = diagram.content.nodes.filter((node) => node.id !== id);
-  const { x, y } = nearestFreePosition(others, position);
+  const others = diagram.content.nodes.filter((node) => node.id !== id).map(boxOf);
+  const { x, y } = nearestFreePosition(others, position, nodeSize(moving));
   if (x === moving.x && y === moving.y) return diagram;
   const nodes = diagram.content.nodes.map((node) => (node.id === id ? { ...node, x, y } : node));
   return { ...diagram, content: { ...diagram.content, nodes } };
