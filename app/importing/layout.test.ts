@@ -69,6 +69,21 @@ function large(): LayoutInput {
 }
 
 describe("layoutFlowchart", () => {
+  it("spaces nodes for the largest drawn size, so grown nodes never overlap", () => {
+    const sizes = new Map([[2, { width: 400, height: 200 }], [3, { width: 300, height: 120 }]]);
+    for (const direction of DIRECTIONS) {
+      const positions = [...layoutFlowchart({ ...fanOut, direction, sizes }).entries()];
+      positions.forEach(([id, point], index) => {
+        for (const [otherId, other] of positions.slice(index + 1)) {
+          const a = { ...point, ...(sizes.get(id) ?? { width: NODE_WIDTH, height: NODE_HEIGHT }) };
+          const b = { ...other, ...(sizes.get(otherId) ?? { width: NODE_WIDTH, height: NODE_HEIGHT }) };
+          const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+          expect(apart).toBe(true);
+        }
+      });
+    }
+  });
+
   for (const direction of DIRECTIONS) {
     it(`places each edge's end in a later rank along ${direction}, for a chain and a fan-out`, () => {
       for (const input of [chain, fanOut]) {

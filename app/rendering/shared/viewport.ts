@@ -1,4 +1,9 @@
 import { useEffect, useImperativeHandle, useState, type RefObject, type Ref } from "react";
+import { en } from "../../text/en";
+import { svgElementToPng } from "./pngExport";
+
+/** What a picture of the editor canvas leaves out: handles and the outlines that show hover and drop targets. */
+export const NOT_IN_PICTURE = '[data-zone="connect"], [data-handle-dot], [data-target-ring], [data-hover-outline], .react-flow__handle';
 
 /** Tells whoever shows the zoom (the status area) how large the drawing is shown, now and whenever it changes. */
 export function useReportZoom(zoom: number, report: ((zoom: number) => void) | undefined): void {
@@ -7,11 +12,13 @@ export function useReportZoom(zoom: number, report: ((zoom: number) => void) | u
   }, [zoom, report]);
 }
 
-/** What the toolbar may ask of a canvas: change how large the drawing is shown. Panning is done in the canvas itself. */
+/** What the toolbar may ask of a canvas: change how large the drawing is shown, or take a picture of it. Panning is done in the canvas itself. */
 export interface ViewHandle {
   readonly zoomIn: () => void;
   readonly zoomOut: () => void;
   readonly fit: () => void;
+  /** A PNG of the whole drawing at its own size, whatever the zoom, over the given background. */
+  readonly picture: (background: string) => Promise<Blob>;
 }
 
 const ZOOM_STEP = 1.25;
@@ -38,6 +45,10 @@ export function useSvgViewport(handleRef: Ref<ViewHandle> | undefined, size: { r
       if (!box) return;
       setZoom(clamp(Math.min(1, box.clientWidth / size.width, box.clientHeight / size.height)));
       box.scrollTo(0, 0);
+    },
+    picture: (background) => {
+      const svg = container.current?.querySelector(":scope > svg");
+      return svg instanceof SVGSVGElement ? svgElementToPng(svg, size, background, NOT_IN_PICTURE) : Promise.reject(new Error(en.exportImage.empty));
     },
   }));
   return { zoom, zoomTo: (next) => { setZoom(clamp(next)); } };

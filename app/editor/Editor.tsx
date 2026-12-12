@@ -29,7 +29,11 @@ import "../rendering/shared/canvas.css";
 import { Feedback, withAppearanceNotice } from "../rendering/shared/Feedback";
 import { AppearanceSwitch } from "../rendering/theme/AppearanceSwitch";
 import { useAppearance } from "../rendering/theme/appearanceContext";
-import type { Appearance } from "../rendering/theme/tokens";
+import { tokensFor, type Appearance } from "../rendering/theme/tokens";
+import { ExportImageDialog, type PictureSource } from "../rendering/shared/ExportImageDialog";
+import { copyPng, downloadBlob } from "../rendering/shared/pngExport";
+import { safeImageName } from "../persistence/fileName";
+import { mermaidPicture } from "./picture";
 import type { ViewHandle } from "../rendering/shared/viewport";
 import { Toolbar } from "../rendering/shared/Toolbar";
 import { useLayout } from "../rendering/shared/useLayout";
@@ -40,6 +44,7 @@ import { statusText, statusTone } from "../rendering/shared/sourceStatus";
 import { StatusBar } from "../rendering/shared/StatusBar";
 import { createZoomStore } from "../rendering/shared/zoomStore";
 import { en } from "../text/en";
+import { fill } from "../text/fill";
 import { typeLabel } from "../text/typeLabel";
 import { typeWording } from "../text/typeWording";
 import { copyText, markdownFence } from "./clipboard";
@@ -93,6 +98,7 @@ export function Editor({ initial, stored = false, onFirstSaved, locked = false }
     if (renaming) nameField.current?.focus();
   }, [renaming]);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [dialog, setDialog] = useState<"connect" | "changeEnd" | "moveTo" | null>(null);
   const [messageStyle, setMessageStyle] = useState<MessageStyle | null>(null);
   const [relationshipDirection, setRelationshipDirection] = useState<Direction | null>(null);
@@ -183,6 +189,24 @@ export function Editor({ initial, stored = false, onFirstSaved, locked = false }
   const chooseAppearance = (next: Appearance): void => {
     choose(next);
   };
+  const picture = (from: PictureSource): Promise<Blob> => {
+    const background = tokensFor(appearance).canvas.canvasSurface;
+    if (from === "canvas") return view()?.picture(background) ?? Promise.reject(new Error(en.exportImage.empty));
+    return mermaidPicture(source, status, background);
+  };
+  const exportPicture = (from: PictureSource, how: "save" | "copy"): void => {
+    setExportOpen(false);
+    const done = how === "save" ? picture(from).then((blob) => { downloadBlob(blob, safeImageName(diagram.name)); }) : copyPng(picture(from));
+    void done.then(
+      () => {
+        dispatch({ type: "feedback", feedback: { tone: "success", message: how === "save" ? en.exportImage.saved : en.exportImage.copied } });
+      },
+      (error: unknown) => {
+        const reason = error instanceof Error ? error.message : String(error);
+        dispatch({ type: "feedback", feedback: { tone: "error", message: fill(how === "save" ? en.exportImage.failed : en.exportImage.copyFailed, { reason }) } });
+      },
+    );
+  };
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
@@ -268,6 +292,9 @@ export function Editor({ initial, stored = false, onFirstSaved, locked = false }
           onSaveFile={() => {
             offerFile(diagram);
             dispatch({ type: "feedback", feedback: { tone: "success", message: en.file.offered } });
+          }}
+          onExportImage={() => {
+            setExportOpen(true);
           }}
           onCopyMarkdown={() => {
             void copyText(markdownFence(source), status, { success: en.copy.copiedMarkdown }).then((feedback) => {
@@ -514,6 +541,19 @@ export function Editor({ initial, stored = false, onFirstSaved, locked = false }
             const direction = relationshipDirection;
             setRelationshipDirection(null);
             dispatch({ type: "commit", operation: { op: "addRelationship", from, to, direction } });
+          }}
+        />
+      )}
+      {exportOpen && (
+        <ExportImageDialog
+          onClose={() => {
+            setExportOpen(false);
+          }}
+          onSave={(from) => {
+            exportPicture(from, "save");
+          }}
+          onCopy={(from) => {
+            exportPicture(from, "copy");
           }}
         />
       )}

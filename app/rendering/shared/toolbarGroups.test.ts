@@ -20,11 +20,11 @@ describe("the toolbar groups", () => {
     ]);
   });
 
-  it("hold Undo and Redo, then the diagram editing actions, then the three export actions, then the view actions", () => {
+  it("hold Undo and Redo, then the diagram editing actions, then the four export actions, then the view actions", () => {
     const of = (heading: string): readonly ToolbarActionId[] => TOOLBAR_GROUPS.find((group) => group.heading === heading)?.actions ?? [];
     expect(of(en.toolbar.groups.history)).toEqual(["undo", "redo"]);
     expect(of(en.toolbar.groups.diagramEditing)).toEqual(["rename", "changeType", "moveTo"]);
-    expect(of(en.toolbar.groups.exportSharing)).toEqual(["copySource", "copyMarkdown", "saveFile"]);
+    expect(of(en.toolbar.groups.exportSharing)).toEqual(["copySource", "copyMarkdown", "saveFile", "exportImage"]);
     expect(of(en.toolbar.groups.view)).toEqual(["zoomIn", "zoomOut", "fit", "preview"]);
   });
 
@@ -53,6 +53,6 @@ describe("the placement of actions in a layout", () => {
   });
 
   it("moves the export actions and the preview toggle to the menu when the window is compact", () => {
-    expect(placeActions("compact").overflow).toEqual(["copySource", "copyMarkdown", "saveFile", "preview"]);
+    expect(placeActions("compact").overflow).toEqual(["copySource", "copyMarkdown", "saveFile", "exportImage", "preview"]);
   });
 });

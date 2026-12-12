@@ -14,6 +14,8 @@ export interface LayoutInput {
   readonly direction: Direction;
   readonly ids: readonly number[];
   readonly edges: readonly { readonly from: number; readonly to: number }[];
+  /** Each node's drawn size; a node without one has the nominal footprint. Ranks and positions are spaced for the largest. */
+  readonly sizes?: ReadonlyMap<number, { readonly width: number; readonly height: number }>;
 }
 
 const RANK_GAP = 80;
@@ -129,8 +131,11 @@ export function layoutFlowchart(input: LayoutInput): Map<number, Point> {
 
   const vertical = direction === "TD" || direction === "BT";
   const reversed = direction === "BT" || direction === "RL";
-  const primaryStep = (vertical ? NODE_HEIGHT : NODE_WIDTH) + RANK_GAP;
-  const secondaryStep = (vertical ? NODE_WIDTH : NODE_HEIGHT) + POSITION_GAP;
+  const sizes = [...(input.sizes?.values() ?? [])];
+  const largestWidth = Math.max(NODE_WIDTH, ...sizes.map((size) => size.width));
+  const largestHeight = Math.max(NODE_HEIGHT, ...sizes.map((size) => size.height));
+  const primaryStep = (vertical ? largestHeight : largestWidth) + RANK_GAP;
+  const secondaryStep = (vertical ? largestWidth : largestHeight) + POSITION_GAP;
   const maxRank = Math.max(0, ...layers.keys());
   const widest = Math.max(1, ...[...layers.values()].map((layer) => layer.length));
   const positions = new Map<number, Point>();

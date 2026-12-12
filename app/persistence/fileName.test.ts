@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeFileName } from "./fileName";
+import { safeFileName, safeImageName } from "./fileName";
 
 // VO-081: a diagram's file name keeps letters, digits, space, -, _ and .; everything else becomes _; it is never
 // empty, at most 100 characters of name, and ends .mermaid-editor.json.
@@ -47,5 +47,12 @@ describe("safeFileName", () => {
 
     expect(name.endsWith(EXTENSION)).toBe(true);
     expect(name.slice(0, -EXTENSION.length)).toHaveLength(100);
+  });
+});
+
+describe("safeImageName", () => {
+  it("offers a picture under the diagram's safe name, as a PNG", () => {
+    expect(safeImageName("Order flow: v2")).toBe("Order flow_ v2.png");
+    expect(safeImageName("")).toBe("diagram.png");
   });
 });

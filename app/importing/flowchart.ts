@@ -1,6 +1,7 @@
 import type { Connection, Ending, FlowchartShape, LineStyle, Node } from "../model/types";
 import { decodeLabel } from "./decode";
 import { layoutFlowchart } from "./layout";
+import { nodeSize } from "../model/flowchart/nodeSize";
 import type { FlowchartSnapshot } from "./snapshots";
 
 export interface ReadFlowchart {
@@ -56,10 +57,14 @@ export function readFlowchart(snapshot: FlowchartSnapshot): ReadFlowchart {
   // An invisible link has no line in the editor: it is dropped, and reported by the scanner (research R7).
   const visible = snapshot.edges.filter((edge) => edge.stroke !== "invisible");
   const edges = visible.map((edge) => ({ from: keys.get(edge.from) ?? 0, to: keys.get(edge.to) ?? 0 }));
+  const sizes = new Map(
+    snapshot.vertices.map((vertex, index) => [index + 1, nodeSize({ shape: SHAPES.get(vertex.shape) ?? "rectangle", label: decodeLabel(vertex.text).text })]),
+  );
   const positions = layoutFlowchart({
     direction: snapshot.direction,
     ids: snapshot.vertices.map((_, index) => index + 1),
     edges,
+    sizes,
   });
 
   const nodes: Node[] = snapshot.vertices.map((vertex, index) => {

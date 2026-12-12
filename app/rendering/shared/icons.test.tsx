@@ -16,6 +16,7 @@ const actionIcons = {
   CopySource: "CopySourceIcon",
   CopyMarkdown: "CopyMarkdownIcon",
   Save: "SaveIcon",
+  ExportImage: "ExportImageIcon",
   Rename: "RenameIcon",
   ChangeType: "ChangeTypeIcon",
   MoveTo: "MoveToIcon",

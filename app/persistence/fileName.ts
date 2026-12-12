@@ -9,7 +9,16 @@ const SAFE = /[\p{L}\p{N} _.-]/u;
  * in when nothing remains.
  */
 export function safeFileName(name: string): string {
+  return `${safeBaseName(name)}${FILE_EXTENSION}`;
+}
+
+/** The file name offered for a picture of a diagram: the same safe name, as a PNG. */
+export function safeImageName(name: string): string {
+  return `${safeBaseName(name)}.png`;
+}
+
+function safeBaseName(name: string): string {
   const replaced = Array.from(name, (character) => (SAFE.test(character) ? character : "_")).join("").trim();
   const cut = Array.from(replaced).slice(0, MAX_NAME_CHARACTERS).join("").trim();
-  return `${cut === "" ? "diagram" : cut}${FILE_EXTENSION}`;
+  return cut === "" ? "diagram" : cut;
 }
