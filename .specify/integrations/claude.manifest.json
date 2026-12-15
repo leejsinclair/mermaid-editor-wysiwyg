@@ -13,8 +13,8 @@
     ".claude/skills/speckit-specify/SKILL.md": "d4d93f2444355136e78bb533988aa2dd560dc4b258f4923f67b1a437e7de38f8",
     ".claude/skills/speckit-tasks/SKILL.md": "d148aeda1011260c4465c5f105fa1e045a0b0224ccb3e6e0c1ec32c732cae1ae",
     ".claude/skills/speckit-taskstoissues/SKILL.md": "471edc95cb41acdc18d4ab3c0f024334bbc4bac9936f955dde30fc3cb9d77473",
-    ".specify/events.py": "e78e7edb7dd8c5d3a86d61386eb4313ed5b1f8eb6891e496a04b2a53ff7ea984",
-    ".claude/settings.json": "363620fe895fb8889fc24e6f2e121416fd802c57a6876559005d2fc6e4e4b5ac"
+    ".specify/events.py": "c5a15ee5817d8d2a498c05dfe88f3168cb98999772aadd234e8719dc268cd15c",
+    ".claude/settings.json": "2ecaa855c918c407a517b2608a2c03d2d2ba02c89699812c18b9d005fe4cb87e"
   },
   "ownership_modes": {
     ".specify/events.py": "shared",
